@@ -1,0 +1,6 @@
+{
+  "name": "Padharo Sa: New Year’s Eve",
+  "description": "An interactive New Year's Eve house party invitation. Guests open a wax-sealed envelope, scroll through haveli doors, liquid gold and fireworks, then RSVP on WhatsApp.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

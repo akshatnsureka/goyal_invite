@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Padharo Sa: New Year’s Eve</title>
+<meta name="claude:search" content="An interactive New Year's Eve house party invitation. Guests open a wax-sealed envelope, scroll through haveli doors, liquid gold and fireworks, then RSVP on WhatsApp.">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=DM+Sans&family=Rozha+One&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--wine:#4a0c1c;--ink:#0a0406;--gold:#d8b978;--ivory:#f5ecda;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--ink);color:var(--ivory);font:500 1.2rem/1.5 "Cormorant Garamond",Georgia,serif;overflow-x:hidden;text-align:center}
+body.lock{overflow:hidden;height:100vh}
+h1,h2,.big{font-family:"Rozha One",Georgia,serif;font-weight:400;line-height:1.08}
+.big{font-size:clamp(2.2rem,10vw,5.5rem)}
+.sc{height:240vh;position:relative}
+.st{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;display:grid;place-items:center;padding:1rem}
+canvas.fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:8}
+button,.btn{font:inherit;color:var(--ink);background:var(--gold);border:0;border-radius:99px;padding:.7rem 1.6rem;cursor:pointer;text-decoration:none;display:inline-block}
+:focus-visible{outline:2px solid var(--ivory);outline-offset:3px}
+#mute{position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:30;font-size:.95rem;padding:.35rem .9rem}
+#gate{position:fixed;inset:0;z-index:20;background:radial-gradient(circle at var(--mx,50%) var(--my,35%),#7a1830,var(--wine) 30%,#160308 80%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.5rem;perspective:1100px}
+#env{position:relative;width:min(82vw,400px);aspect-ratio:1.5;background:none;padding:0;border-radius:4px;transform-style:preserve-3d;animation:float 5s ease-in-out infinite}
+@keyframes float{50%{translate:0 -10px;rotate:1deg}}
+#env i{position:absolute;inset:0;display:block;border-radius:4px}
+.back{background:#5d1225;box-shadow:0 40px 60px #000a}
+.letter,.sheet{background:#eadfca url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='p'%3E%3CfeTurbulence baseFrequency='.04' numOctaves='5' stitchTiles='stitch'/%3E%3CfeDiffuseLighting surfaceScale='2' lighting-color='%23fff'%3E%3CfeDistantLight azimuth='45' elevation='60'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23p)'/%3E%3C/svg%3E");background-blend-mode:multiply;color:#2a0710}
+#env .letter{inset:4%;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.4rem;font-style:normal;box-shadow:0 8px 24px #0007}
+.letter::before{content:"";position:absolute;inset:6% 5%;border:1px solid #b8964f88}
+.letter small{font:.75rem "DM Sans",sans-serif;letter-spacing:.2em;color:#8a671c}
+.letter strong{font:500 clamp(1.6rem,8vw,2.4rem) "Cormorant Garamond",serif;letter-spacing:.12em;white-space:nowrap}
+.letter em{font-size:1.05rem;color:#5a3a30}
+#invite{max-width:900px;padding:3rem .75rem}
+.sheet{padding:3rem 1.25rem;box-shadow:0 30px 60px #000a;outline:1px solid #b8964f88;outline-offset:-12px}
+.sheet h2{color:#2a0710;font:500 clamp(2.1rem,8.5vw,4.8rem)/1.1 "Cormorant Garamond",serif;letter-spacing:.08em;margin:1rem 0}
+.caps{font:.8rem "DM Sans",sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#6e4f12}
+.when{display:grid;grid-template-columns:1fr auto 1fr;gap:1rem;align-items:center;margin:2rem 0;padding:1.5rem 0;border-block:1px solid #b8964f88;font-size:clamp(1.15rem,4.5vw,2.1rem)}
+.when b{font:600 clamp(4rem,17vw,7.5rem)/1 "Cormorant Garamond",serif}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:1.5rem}
+.cols strong{display:block;font-size:1.6rem;line-height:1.3;margin:.4rem 0}
+.cols small{display:block;font:.85rem "DM Sans",sans-serif}
+#ticket{display:none;margin-top:2rem}
+#ticket.on{display:block;animation:in .8s}
+.stub{border-radius:16px 16px 0 0;padding:1.5rem}
+.stub+.stub{border-radius:0 0 16px 16px;border-top:3px dashed #8a671c}
+.stub strong{display:block;font-size:2.2rem;line-height:1.2;overflow-wrap:anywhere}
+.front{z-index:2}
+.flap{z-index:3;transform-origin:top;filter:drop-shadow(0 6px 4px #0008)}
+.seal{position:absolute;z-index:4;left:calc(50% - 32px);top:calc(60% - 36px);width:64px;height:64px;clip-path:circle();display:flex}
+.seal b{width:32px;height:64px;overflow:hidden;position:relative}
+.seal b::after{content:"प";position:absolute;width:64px;height:64px;left:0;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f4dda4,#b58c42 60%,#70501d);color:var(--wine);font:2rem/64px "Rozha One",serif}
+.seal b+b::after{left:-32px}
+#paper{width:min(92vw,620px);min-height:min(68svh,460px);outline-offset:-18px;display:flex;flex-direction:column;justify-content:center;gap:1.2rem;padding:3rem 2rem}
+#paper h1{font:500 clamp(2.3rem,11vw,4.5rem)/1.1 "Cormorant Garamond",serif;letter-spacing:.1em}
+#door{background:#050203;perspective:900px}
+.hall{position:relative;width:min(86vw,440px);height:72svh;border-radius:50% 50% 0 0/28% 28% 0 0;overflow:hidden;background:radial-gradient(circle at 50% 65%,#fff1c4,#d89a3c 35%,#3a1608 80%);box-shadow:0 0 0 10px #2a0a12,0 0 0 12px var(--gold),0 0 0 34px #1c070d,0 0 120px #d89a3c55;transform-style:preserve-3d}
+.d{position:absolute;top:0;bottom:0;width:50%;background:radial-gradient(circle,var(--gold) 3px,transparent 4px) 0 0/44px 56px,repeating-linear-gradient(90deg,#3d0a17 0 30px,#551024 30px 36px);border:8px double #9c7a3f;transform-origin:left}
+.d+.d{right:0;transform-origin:right}
+.over{position:absolute;z-index:2;inset:auto 1rem 12%;text-shadow:0 2px 20px #000,0 0 8px #000}
+#gold{background:#12040a}
+#gl{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
+.sr{position:absolute;opacity:0}
+.cups{display:flex;gap:6px;align-items:flex-end;height:220px}
+.cup{width:110px;height:180px;position:relative;border:2px solid #fff7;border-top-width:1px;border-radius:8px 8px 34px 34px;background:linear-gradient(90deg,#fff3,transparent 25% 75%,#fff2);overflow:hidden;box-shadow:0 20px 30px #0009}
+.cup span{position:absolute;inset:38% 4px 5px;border-radius:2px 2px 28px 28px;background:linear-gradient(90deg,#2b1208,#6e3a1c 45%,#2b1208)}
+.cup em{position:absolute;left:4px;right:4px;bottom:62%;height:0;border-radius:40% 40% 0 0;background:radial-gradient(circle,#fff4df 2px,#d9b48a 3px) 0 0/9px 8px}
+#coffee{background:radial-gradient(circle at 50% 40%,#4a2414,var(--ink) 70%)}
+.words p{font:clamp(1.6rem,7vw,3rem) "Rozha One",serif;color:var(--gold)}
+#night{background:linear-gradient(#020314,#171034 70%,#4a0c1c)}
+.count{position:absolute;font-size:clamp(9rem,55vw,22rem);color:var(--gold);text-shadow:1px 1px #9c7a3f,3px 3px #8a6a34,5px 5px #6f5328,7px 7px #52391a,0 30px 60px #000;opacity:0}
+#hello{position:absolute;font-size:clamp(4rem,19vw,11rem);opacity:0;text-shadow:0 0 40px #d8b978aa}
+.flat{padding:5rem 1.25rem;max-width:640px;margin:auto}
+h2{font-size:clamp(2.6rem,11vw,4.5rem);color:var(--gold);margin-bottom:1rem}
+.date{font:clamp(6rem,30vw,10rem)/1 "Rozha One",serif;margin-top:2rem}
+dl{margin:2rem 0;border-top:1px solid #d8b97866}
+dl div{padding:1rem 0;border-bottom:1px solid #d8b97866}
+dt{font-style:italic;color:var(--gold)}dd{font-size:1.5rem}
+.row{display:flex;gap:.8rem;justify-content:center;flex-wrap:wrap;margin-top:1.5rem}
+#pass{display:none;margin-top:2rem;background:var(--ivory);color:var(--wine);border-radius:18px;padding:1.5rem;border-top:8px solid var(--gold)}
+#pass.on{display:block;animation:in .8s cubic-bezier(.2,.8,.2,1)}
+@keyframes in{from{opacity:0;transform:rotateX(-70deg) translateY(40px)}}
+label{display:block;text-align:left;margin-top:.8rem}
+input,select,textarea{width:100%;font:inherit;font-size:1.1rem;padding:.5rem;background:#fff;color:#2a0a12;border:1px solid #9c7a3f;border-radius:6px}
+#gate{justify-content:space-between!important;gap:.5rem!important;padding:54px 8px 12px}
+#env{--w:min(80vw,370px,44svh);width:var(--w)!important;flex:none}
+#env .letter small{font-size:calc(var(--w)*.032)}
+#env .letter strong{font-size:calc(var(--w)*.085);letter-spacing:.08em}
+#env .letter em{font-size:calc(var(--w)*.048)}
+#env i svg{display:block;width:100%;height:100%}
+.toran{position:absolute;top:0;left:0;right:0;height:48px;background:radial-gradient(circle at 50% 9px,#ffb21c 4px,#e8680c 9px,transparent 10px) 0 0/19px 100% repeat-x,radial-gradient(ellipse 7px 17px at 50% 30px,#2f7a3a 98%,transparent) 0 0/38px 100% repeat-x}
+.troop{display:flex;justify-content:center;align-items:flex-end;gap:4vw;width:100%}
+.troop svg{height:min(19svh,170px);width:auto;aspect-ratio:100/180;filter:drop-shadow(0 6px 6px #0009)}
+.troop .ele{aspect-ratio:200/170;width:min(42vw,220px);height:auto}
+.flip{transform:scaleX(-1)}
+.troop .sh{animation:sway 1.2s ease-in-out infinite alternate;transform-origin:bottom}
+@keyframes sway{to{rotate:3deg}}
+#door .troop{position:absolute;bottom:0;z-index:1;justify-content:space-between}
+@media(prefers-reduced-motion:reduce){.troop .sh{animation:none!important}.sc{height:auto}.st{position:static;height:auto;min-height:100svh}#env{animation:none}.count{display:none}#hello{opacity:1}#pass.on{animation:none}}
+</style></head><body class="lock">
+<canvas class="fx" id="fx" aria-hidden="true"></canvas>
+<button id="mute" aria-pressed="false">Mute sound</button>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="ele" viewBox="0 0 200 170"><path d="M22 75q-16 20-8 48" stroke="#8f8791" stroke-width="5" fill="none"/><g fill="#77707c"><path d="M48 110h20v52H48zM112 110h20v52h-20z"/></g><ellipse cx="80" cy="90" rx="62" ry="42" fill="#958d98"/><g fill="#958d98"><path d="M26 100h23v62H26zM93 100h23v62H93z"/><circle cx="140" cy="70" r="30"/></g><path d="M158 70q28 22 30-8t-12-40" stroke="#958d98" stroke-width="15" stroke-linecap="round" fill="none"/><path d="M155 89q16 14 30 0" stroke="#f5ecda" stroke-width="6" stroke-linecap="round" fill="none"/><path d="M126 48q-32 0-26 38t30 24q12-28-4-62" fill="#a9a1ac" stroke="#d8b978" stroke-width="2"/><path d="M42 52h62l8 56q-10 14-19 0-10 14-19 0-10 14-19 0-10 14-19 0z" fill="#b3173a" stroke="#f2c45a" stroke-width="4"/><circle cx="74" cy="79" r="13" fill="#f2c45a"/><circle cx="74" cy="79" r="6" fill="#0f7c7a"/><path d="M52 52V34h44v18M46 34q28-42 56 0z" fill="#e8780f" stroke="#f2c45a" stroke-width="3"/><circle cx="74" cy="9" r="5" fill="#f2c45a"/><path d="M135 41q18 2 26 20l-9 16z" fill="#b3173a" stroke="#f2c45a" stroke-width="3"/><circle cx="147" cy="66" r="3.5" fill="#1a0a0a"/><path d="M26 156h23M48 156h20M93 156h23M112 156h20" stroke="#f2c45a" stroke-width="5"/></symbol>
+<symbol id="man" viewBox="0 0 100 180"><path d="M36 130h12v42H36zM52 130h12v42H52z" fill="#f5ecda"/><path d="M30 172h19v6H30zM51 172h19v6H51z" fill="#c8952f"/><path d="M36 60h28l5 40 13 44q-32 12-64 0l13-44z" fill="#fbf3df" stroke="#c8952f" stroke-width="2"/><path d="M31 96h38v10H31zM45 106l-4 34h11l2-34z" fill="#b3173a"/><circle cx="50" cy="43" r="15" fill="#c98a5e"/><path d="M43 41h4M53 41h4" stroke="#1a0a0a" stroke-width="3"/><path d="M50 50q-8 8-18-1 6 13 18 5 12 8 18-5-10 9-18 1" fill="#1a0a0a"/><path d="M31 37Q22 6 52 8q28 2 18 29-20-10-39 0" fill="currentColor"/><path d="M32 28q18-13 37-4M38 17q14-5 26 3" stroke="#ffd35c" stroke-width="3" fill="none"/><path d="M68 26q18 14 10 44l-9-4q8-20-5-30" fill="currentColor"/><circle cx="50" cy="24" r="4" fill="#ffe9a8"/></symbol>
+<symbol id="wel" viewBox="0 0 100 180"><use href="#man"/><path d="M37 64L24 92l24 4M63 64l13 28-24 4" stroke="#e9dcc0" stroke-width="9" fill="none" stroke-linejoin="round"/><path d="M50 68q9 14 6 28H44q-3-14 6-28" fill="#c98a5e"/><path d="M50 70v26" stroke="#8a5536"/></symbol>
+<symbol id="play" viewBox="0 0 100 180"><use href="#man"/><path d="M49 54l4-3 36 35 5 17-18-5z" fill="#d9a53c" stroke="#6e4f12"/><path d="M37 66l10 26 17-18M64 66l16 30-4-12" stroke="#e9dcc0" stroke-width="8" fill="none"/><g fill="#c98a5e"><circle cx="64" cy="70" r="5"/><circle cx="75" cy="80" r="5"/></g></symbol></svg>
+<div id="gate"><div class="toran"></div>
+<div class="troop"><svg class="ele"><use href="#ele"/></svg><svg class="ele flip"><use href="#ele"/></svg></div>
+<p style="font-style:italic;font-size:1.5rem">An invitation awaits…</p>
+<button id="env" aria-label="Open the invitation">
+<i class="back"></i><i class="letter"><small>31 DECEMBER 2026</small><strong>PADHARO SA</strong><em>Rajesh &amp; Sangeeta Goyal</em></i><i class="front"><svg viewBox="0 0 300 200" preserveAspectRatio="none"><pattern id="buti" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M10 5l3 5-3 5-3-5z" fill="#f2c45a" opacity=".35"/><circle cx="0" cy="0" r="1.5" fill="#f5ecda" opacity=".5"/></pattern><path d="M0 0L150 110 300 0V200H0z" fill="#a3123f"/><path d="M0 0L150 110 300 0V200H0z" fill="url(#buti)"/><path d="M4 7L150 114 296 7V196H4z" fill="none" stroke="#f2c45a" stroke-width="3"/><path d="M10 17L150 120 290 17V190H10z" fill="none" stroke="#0f7c7a" stroke-width="4" stroke-dasharray="2 5" stroke-linecap="round"/><use href="#ele" x="14" y="116" width="84" height="72"/><g transform="matrix(-1 0 0 1 300 0)"><use href="#ele" x="14" y="116" width="84" height="72"/></g><path d="M108 188v-16q0-14 14-16 12-2 28-10 16 8 28 10 14 2 14 16v16z" fill="#4a0c1c" stroke="#f2c45a" stroke-width="2"/><text x="150" y="177" text-anchor="middle" font-size="15" fill="#ffe2a0" font-family="Rozha One,serif">पधारो सा</text></svg></i><i class="flap"><svg viewBox="0 0 300 200" preserveAspectRatio="none"><path id="fp" d="M0 0H300V8Q268 8 262 32Q232 30 228 58Q198 56 192 84Q162 86 150 126Q138 86 108 84Q102 56 72 58Q68 30 38 32Q32 8 0 8Z" fill="#7d0c30" stroke="#f2c45a" stroke-width="4"/><use href="#fp" transform="translate(15 0) scale(.9 .86)"/><g transform="translate(150 44)" fill="none" stroke="#f2c45a"><circle r="27" stroke-width="5" stroke-dasharray="2 5"/><circle r="20" stroke-width="2"/><path d="M0-18Q10-6 0 0-10-6 0-18M0 18Q10 6 0 0-10 6 0 18M-18 0Q-6 10 0 0-6-10-18 0M18 0Q6 10 0 0 6-10 18 0" fill="#e8780f"/><circle r="5" fill="#0f7c7a"/></g><g fill="#f2c45a"><circle cx="62" cy="20" r="3"/><circle cx="92" cy="34" r="3"/><circle cx="238" cy="20" r="3"/><circle cx="208" cy="34" r="3"/></g></svg></i><span class="seal"><b></b><b></b></span></button>
+<p>Tap to unveil</p>
+<div class="troop"><svg class="sh" style="color:#0f7c7a"><use href="#play"/></svg><svg style="color:#e8580c"><use href="#wel"/></svg><svg class="sh flip" style="color:#c2185b"><use href="#play"/></svg></div>
+</div>
+
+<main>
+<section class="sc" id="s2"><div class="st"><div id="paper" class="sheet">
+<p class="caps">31 December 2026</p><h1>PADHARO SA</h1><p><em>A night of laughter, music, memories and new beginnings awaits.</em></p><p class="caps">Scroll to come in</p></div></div></section>
+
+<section class="sc" id="s3"><div class="st" id="door"><div class="hall"><div class="d"></div><div class="d"></div></div>
+<div class="troop"><svg class="ele"><use href="#ele"/></svg><svg class="ele flip"><use href="#ele"/></svg></div>
+<div class="over big"><p class="l1">THE NIGHT IS YOUNG.</p><p class="l2" style="font-size:.6em">THE MEMORIES ARE WAITING.</p></div></div></section>
+
+<section class="sc" id="s4"><div class="st" id="gold"><canvas id="gl" aria-hidden="true"></canvas><h2 class="sr">One last night. One new beginning.</h2></div></section>
+
+<section class="sc" id="s5"><div class="st" id="coffee"><div>
+<button id="cups" aria-label="Clink the coffee glasses" style="background:none"><div class="cups"><div class="cup"><span></span><em></em></div><div class="cup two"><span></span><em></em></div></div></button>
+<p><em>Tap the glasses</em></p>
+<div class="words"><p>GOOD VIBES.</p><p>GREAT COMPANY.</p><p>ENDLESS STORIES.</p></div></div></div></section>
+
+<section class="sc" id="s6" style="height:300vh"><div class="st" id="night">
+<div class="count big">3</div><div class="count big">2</div><div class="count big">1</div><h2 id="hello">HELLO 2027!</h2></div></section>
+
+<section class="flat" id="invite" style="position:relative"><div class="toran"></div>
+<div class="sheet"><p class="caps">Padharo Sa · New Year’s Eve Party</p><h2>YOU ARE INVITED.</h2><p><em>Let’s leave the old year behind and welcome the new one together.</em></p>
+<div class="when"><p><span class="caps">Thursday</span><br>December 2026</p><b>31</b><p><span class="caps">Starting at</span><br><span data-k="time"></span></p></div>
+<div class="cols"><div><span class="caps">Venue</span><strong data-k="venue"></strong><small>Ajmer, Rajasthan</small></div><div><span class="caps">Dress code</span><strong data-k="dress"></strong><small>Evening festive · Burgundy, black, ivory &amp; gold welcomed</small></div><div><span class="caps">Hosted by</span><strong data-k="hosts"></strong><small>With warmth &amp; love</small></div></div></div>
+<div class="row"><a class="btn" id="map" target="_blank" rel="noopener">Get directions</a><a class="btn" id="share" target="_blank" rel="noopener">Share on WhatsApp</a></div>
+</section>
+
+<section class="flat" id="rsvp">
+<h2>Will you join us?</h2><button id="yes">I’M IN</button>
+<div id="pass">
+<p class="big" style="font-size:2rem">Your invitation pass</p><p>Padharo Sa, 31 December, 7:00 PM</p>
+<label>Your name<input id="nm" autocomplete="name"></label>
+<label>Number of guests<select id="ct"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6 or more</option></select></label>
+<label>Message (optional)<textarea id="msg" rows="2"></textarea></label>
+<div class="row"><a class="btn" id="send" target="_blank" rel="noopener" style="background:var(--wine);color:var(--ivory)">Send RSVP on WhatsApp</a></div>
+<p id="done" role="status" style="margin-top:1rem"></p>
+</div>
+<div id="ticket" role="status">
+<div class="sheet stub"><p class="caps">Entry ticket · New Year’s Eve</p><strong>PADHARO SA</strong><p class="caps">Admit <span id="tq"></span></p><strong id="tn"></strong></div>
+<div class="sheet stub"><p>Thursday, 31 December 2026, 7:00 PM<br>Navgrah Colony, Ajmer<br>Dress code: Elegant</p><p class="caps" id="tid"></p></div>
+<p style="margin-top:1rem">Press send in WhatsApp to confirm, then screenshot this ticket to keep it.</p>
+<div class="row"><button id="again">Change my RSVP</button></div>
+</div></section>
+
+<section class="flat" style="min-height:80svh"><div class="troop"><svg class="sh" style="color:#0f7c7a"><use href="#play"/></svg><svg style="color:#e8580c"><use href="#wel"/></svg><svg class="sh flip" style="color:#c2185b"><use href="#play"/></svg></div>
+<h2>THE NIGHT AWAITS.</h2><p style="font-size:1.6rem">SEE YOU ON THE OTHER SIDE OF MIDNIGHT.</p><div class="row"><button id="replay">Replay the invitation</button></div></section>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script>
+// Edit event details here
+const E={event:"New Year’s Eve Party",date:"31st December 2026",time:"7:00 PM",venue:"Navgrah Colony, Ajmer",dress:"Elegant",hosts:"Rajesh & Sangeeta Goyal",phone:"919425053093",shareUrl:""};
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+$$('[data-k]').forEach(el=>el.textContent=E[el.dataset.k]);
+$('#map').href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(E.venue);
+$('#share').href='https://wa.me/?text='+encodeURIComponent(`Padharo Sa! You’re invited to our New Year’s Eve party, ${E.date}, ${E.time}, ${E.venue}. ${E.shareUrl||location.href}`);
+
+// Sound, synthesised in the browser
+let ac,out,muted=false,music;
+function audio(){if(!ac){try{ac=new(window.AudioContext||webkitAudioContext)();out=ac.createGain();out.gain.value=muted?0:1;out.connect(ac.destination)}catch(e){}}ac&&ac.resume()}
+function tone(f,d,v=.1,t=0,type='sine'){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime+t;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(v,s+.02);g.gain.exponentialRampToValueAtTime(.0001,s+d);o.connect(g);g.connect(out);o.start(s);o.stop(s+d)}
+function noise(d,v,f,t=0){if(!ac)return;const b=ac.createBuffer(1,ac.sampleRate*d,ac.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=(Math.random()*2-1)*(1-i/a.length)**3;const s=ac.createBufferSource(),q=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;q.type='bandpass';q.frequency.value=f;g.gain.value=v;s.connect(q);q.connect(g);g.connect(out);s.start(ac.currentTime+t)}
+let beat=0;function play(){if(music)return;const n=[262,330,392,494,440,392,330,294];music=setInterval(()=>{if(!document.hidden){tone(n[beat%8],1.8,.035);if(!(beat%4))tone(n[beat%8]/2,3,.04);beat++}},600)}
+$('#mute').onclick=e=>{muted=!muted;if(out)out.gain.value=muted?0:1;e.target.textContent=muted?'Unmute sound':'Mute sound';e.target.setAttribute('aria-pressed',muted)};
+
+// Particles
+const fx=$('#fx'),c=fx.getContext('2d');let W,H,P=[];
+function size(){W=fx.width=innerWidth;H=fx.height=innerHeight}size();addEventListener('resize',size);
+const low=(navigator.hardwareConcurrency||4)<=4,dust=Array.from({length:calm?0:low?30:70},()=>({x:Math.random(),y:Math.random(),r:Math.random()*1.6+.4,s:Math.random()*.0006+.0002}));
+function burst(x,y,n,col,g=.04,sp=5){if(calm)return;n=low?n/2:n;for(let i=0;i<n;i++){const a=Math.random()*6.283,v=Math.random()*sp+1;P.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1,col,g})}}
+(function loop(){c.clearRect(0,0,W,H);c.fillStyle='#d8b97899';for(const d of dust){d.y=(d.y-d.s+1)%1;c.beginPath();c.arc(d.x*W,d.y*H,d.r,0,7);c.fill()}
+P=P.filter(p=>p.l>0);for(const p of P){c.strokeStyle=p.col;c.globalAlpha=p.l;c.lineWidth=2;c.beginPath();c.moveTo(p.x,p.y);p.x+=p.vx;p.y+=p.vy;p.vy+=p.g;p.vx*=.98;p.l-=.012;c.lineTo(p.x-p.vx,p.y-p.vy);c.lineTo(p.x,p.y);c.stroke()}c.globalAlpha=1;requestAnimationFrame(loop)})();
+addEventListener('pointermove',e=>{$('#gate').style.setProperty('--mx',e.clientX+'px');$('#gate').style.setProperty('--my',e.clientY+'px');if(!calm&&Math.random()<.25)burst(e.clientX,e.clientY,2,'#f4dda4',.02,1)});
+
+// Envelope
+const G=window.gsap;let opening=false,tl;
+$('#env').onclick=()=>{if(opening)return;opening=true;audio();play();[392,440,494,587,523,494,587].forEach((f,i)=>tone(f,.45,.04,i*.28,'sawtooth'));
+const r=$('.seal').getBoundingClientRect();noise(.18,.8,2500);noise(.7,.3,900,.45);burst(r.x+32,r.y+32,70,'#d8b978',.18);
+const done=()=>{$('#gate').style.display='none';document.body.classList.remove('lock');scrollTo(0,0);window.ScrollTrigger&&ScrollTrigger.refresh()};
+if(!G||calm)return done();
+$('#env').style.animation='none';
+tl=G.timeline({onComplete:done}).to('.seal b:first-child',{x:-30,y:60,rotate:-60,opacity:0,duration:.6}).to('.seal b:last-child',{x:30,y:70,rotate:50,opacity:0,duration:.6},'<')
+.to('.flap',{rotateX:180,duration:.8,ease:'power2.inOut'}).set('.flap',{zIndex:0}).to('.letter',{y:'-108%',duration:.9,ease:'power2.out'}).set('.letter',{zIndex:5,z:60}).to('.letter',{y:0,scale:1.12,duration:.8}).to('#gate',{opacity:0,duration:.6},'+=2')};
+$('#replay').onclick=()=>{$('#again').click();$('#pass').classList.remove('on');scrollTo(0,0);document.body.classList.add('lock');if(tl){tl.pause(0);G.set('.seal b,.flap,.letter,#env,#gate',{clearProps:'all'})}$('#gate').style.display='flex';$('#env').style.animation='';opening=false};
+
+// Coffee
+let clinked=false;function clink(){audio();tone(2100,.9,.12);tone(3150,.7,.08,.03);const r=$('#cups').getBoundingClientRect();burst(r.x+r.width/2,r.y+40,80,'#d9a36b',.2,7);if(G){G.fromTo('.cup',{rotate:i=>i?0:0,x:i=>i?24:-24},{x:0,rotate:i=>i?-9:9,duration:.3,yoyo:true,repeat:1,ease:'power3.in'});G.to('.cup em',{height:34,duration:1})}}
+$('#cups').onclick=clink;
+
+// Scroll story
+let shown=-1;
+function count(p){const k=p<.18?-1:p<.34?0:p<.5?1:p<.66?2:3;if(k===shown)return;shown=k;$$('.count').forEach((el,i)=>G.to(el,{opacity:i===k?1:0,scale:i===k?1:1.8,duration:.35}));G.to('#hello',{opacity:k===3?1:0,scale:k===3?1:.3,duration:.8,ease:'back.out'});
+if(k>=0&&k<3)tone(440,.3,.1);if(k===3)[0,.35,.7,1.1,1.5].forEach(t=>setTimeout(()=>{burst(W*(.15+Math.random()*.7),H*(.15+Math.random()*.4),140,['#f4dda4','#ff7a8a','#fff'][Math.random()*3|0],.05,7);noise(1,.6,300);noise(.8,.2,4000,.1)},t*1000))}
+let goldP=calm?.6:0;
+if(G&&window.ScrollTrigger&&!calm){G.registerPlugin(ScrollTrigger);
+const T=(id,end='bottom bottom')=>G.timeline({scrollTrigger:{trigger:id,start:'top top',end,scrub:.6}});
+G.from('#paper h1,#paper p',{clipPath:'inset(0 100% 0 0)',stagger:.5,duration:1.4,scrollTrigger:{trigger:'#s2',start:'top 30%'}});
+T('#s2').to({},{duration:1}).to('#paper',{scale:1.6,rotateX:35,opacity:0,filter:'blur(8px)',duration:1});
+T('#s3').from('.l1',{opacity:0,y:40},.2).to('.d:first-child',{rotateY:105,duration:2},0).to('.d+.d',{rotateY:-105,duration:2},0).from('.l2',{opacity:0,y:30},1).to('.hall',{scale:2.8,duration:1.6},1.6).to('.over,#door',{opacity:0},2.8);
+ScrollTrigger.create({trigger:'#s4',start:'top top',end:'bottom bottom',onUpdate:s=>goldP=s.progress});
+T('#s5').from('.cup.two',{x:200,opacity:0}).to('.cup em',{height:28},'<').from('.words p',{opacity:0,y:40,stagger:.5});
+ScrollTrigger.create({trigger:'#s5',start:'top -40%',once:true,onEnter:()=>{if(!clinked){clinked=true;clink()}}});
+ScrollTrigger.create({trigger:'#s6',start:'top top',end:'bottom bottom',onUpdate:s=>count(s.progress),onLeaveBack:()=>shown=-1})}
+else $('#hello').style.opacity=1;
+
+// Liquid gold shader with the words refracted through it
+const gl=$('#gl').getContext('webgl');
+(function(){const cv=$('#gl');if(!gl){cv.outerHTML='<p class="big" style="color:var(--gold)">ONE LAST NIGHT.<br>ONE NEW BEGINNING.</p>';return}
+const t=document.createElement('canvas');t.width=t.height=1024;
+function words(){const x=t.getContext('2d');x.clearRect(0,0,1024,1024);x.fillStyle='#fff';x.textAlign='center';x.font='112px "Rozha One",serif';['ONE LAST','NIGHT.','ONE NEW','BEGINNING.'].forEach((s,i)=>x.fillText(s,512,[300,420,640,760][i],960));gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,t)}
+const sh=(type,src)=>{const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);return s},pr=gl.createProgram();
+gl.attachShader(pr,sh(35633,'attribute vec2 a;void main(){gl_Position=vec4(a,0,1);}'));
+gl.attachShader(pr,sh(35632,`precision mediump float;uniform vec2 R,M;uniform float T,S;uniform sampler2D X;
+float h(vec2 p){p+=.6*vec2(sin(p.y*1.7+T*.5),cos(p.x*1.5-T*.4));p+=.4*vec2(sin(p.y*2.9-T*.3),cos(p.x*3.1+T*.6));float d=length(p-M*3.);return sin(p.x*1.6+p.y)+sin(p.y*2.1-T*.3)*.6+sin(d*14.-T*5.)*.18*exp(-d*2.5);}
+void main(){vec2 uv=gl_FragCoord.xy/R,p=(gl_FragCoord.xy/min(R.x,R.y))*3.;float a=h(p),e=.03;vec3 n=normalize(vec3(a-h(p+vec2(e,0)),a-h(p+vec2(0,e)),e*2.2));
+float level=smoothstep(.0,.04,S*1.9-uv.y+a*.09-.15);
+vec3 r=reflect(vec3(0,0,-1),n);float l=.5+.5*sin(r.x*4.+r.y*5.);vec3 au=mix(vec3(.25,.11,.02),vec3(.95,.72,.34),l)+pow(max(dot(n,normalize(vec3(-.4,.6,.7))),0.),30.);
+vec3 col=mix(vec3(.07,.015,.04),au,level);
+vec2 q=(gl_FragCoord.xy-.5*R)/min(R.x,R.y)+.5;q+=n.xy*(.02+.03*level);q.y=1.-q.y;
+float w=texture2D(X,q).a*step(0.,q.y)*step(q.y,1.);col=mix(col,mix(vec3(.96,.92,.85),vec3(.2,.02,.07),level),w);gl_FragColor=vec4(col,1);}`));
+gl.linkProgram(pr);gl.useProgram(pr);gl.bindBuffer(34962,gl.createBuffer());gl.bufferData(34962,new Float32Array([-1,-1,3,-1,-1,3]),35044);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,5126,false,0,0);
+gl.bindTexture(3553,gl.createTexture());[10242,10243].forEach(k=>gl.texParameteri(3553,k,33071));gl.texParameteri(3553,10241,9729);words();document.fonts.load('112px "Rozha One"').then(words,()=>{});
+const u=n=>gl.getUniformLocation(pr,n),R=u('R'),M=u('M'),T=u('T'),S=u('S');let m=[.5,.5],see=true;
+cv.addEventListener('pointermove',e=>{const r=cv.getBoundingClientRect(),k=Math.min(r.width,r.height);m=[(e.clientX-r.x)/k,(r.bottom-e.clientY)/k]});
+if(window.IntersectionObserver)new IntersectionObserver(a=>see=a[0].isIntersecting).observe(cv);
+(function draw(ms){if(see){const d=Math.min(devicePixelRatio,low?1:1.5),w=cv.clientWidth*d|0,h=cv.clientHeight*d|0;if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;gl.viewport(0,0,w,h)}gl.uniform2f(R,w,h);gl.uniform2f(M,m[0],m[1]);gl.uniform1f(T,calm?1:ms/1000);gl.uniform1f(S,goldP);gl.drawArrays(4,0,3)}requestAnimationFrame(draw)})(0)})();
+
+// RSVP
+function link(){const n=$('#nm').value.trim();$('#send').href=`https://wa.me/${E.phone}?text=`+encodeURIComponent(`Padharo Sa RSVP\nName: ${n}\nGuests: ${$('#ct').value}${$('#msg').value.trim()?'\nMessage: '+$('#msg').value.trim():''}\nWe’re in for 31st December!`)}
+$$('#pass input,#pass select,#pass textarea').forEach(el=>el.oninput=link);link();
+$('#yes').onclick=e=>{$('#pass').classList.add('on');audio();tone(660,.5,.1);tone(990,.8,.1,.15);const r=e.target.getBoundingClientRect();burst(r.x+r.width/2,r.y,160,'#d8b978',.12,9)};
+$('#send').onclick=e=>{const n=$('#nm').value.trim();if(!n){e.preventDefault();$('#done').textContent='Add your name to send the RSVP.';$('#nm').focus();return}link();$('#done').textContent=`Almost there, ${n}. Press send in WhatsApp to confirm your place.`;burst(W/2,H/2,120,'#f4dda4',.1,8);
+$('#tn').textContent=n;$('#tq').textContent=$('#ct').value;$('#tid').textContent='Ticket PS-'+(1000+[...n].reduce((a,ch)=>(a*31+ch.codePointAt(0))%9000,7));
+setTimeout(()=>{$('#pass').classList.remove('on');$('#ticket').classList.add('on');$('#ticket').scrollIntoView({block:'center'})},400)};
+$('#again').onclick=()=>{$('#ticket').classList.remove('on');$('#pass').classList.add('on');$('#done').textContent=''};
+new IntersectionObserver((a,o)=>{if(a[0].isIntersecting){for(let i=0;i<6;i++)burst(W*Math.random(),0,30,['#d8b978','#f5ecda','#b3243f'][i%3],.06,3)}},{threshold:.6}).observe($('#replay'));
+</script></body></html>

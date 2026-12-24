@@ -1,0 +1,225 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: dark;
+  --wine: #4a0c1c;
+  --wine-deep: #120307;
+  --ink: #0a0406;
+  --gold: #d8b978;
+  --gold-bright: #f4dda4;
+  --gold-dim: #9c7a3f;
+  --ivory: #f5ecda;
+  --parchment: #eadfca;
+  --parchment-ink: #2a0710;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+html {
+  scroll-padding-top: env(safe-area-inset-top, 0px);
+  scroll-behavior: smooth;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--ink);
+  color: var(--ivory);
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-weight: 500;
+  overflow-x: hidden;
+  text-align: center;
+  -webkit-font-smoothing: antialiased;
+}
+
+body.lock {
+  overflow: hidden;
+  height: 100vh;
+  height: 100svh;
+}
+
+.font-display {
+  font-family: "Rozha One", Georgia, serif;
+  font-weight: 400;
+}
+
+.font-serif-editorial {
+  font-family: "Cormorant Garamond", Georgia, serif;
+}
+
+.font-ui {
+  font-family: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+/* Handmade archival cotton parchment surface */
+.parchment-sheet {
+  background-color: var(--parchment);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='p'%3E%3CfeTurbulence baseFrequency='.04' numOctaves='5' stitchTiles='stitch'/%3E%3CfeDiffuseLighting surfaceScale='1.6' lighting-color='%23fff'%3E%3CfeDistantLight azimuth='45' elevation='60'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23p)' opacity='.45'/%3E%3C/svg%3E");
+  background-blend-mode: multiply;
+  color: var(--parchment-ink);
+}
+
+/* Seamless edge blend for miniature painted artwork on deep wine-black canvas */
+.art-blend-dark {
+  mix-blend-mode: lighten;
+  -webkit-mask-image: radial-gradient(ellipse 72% 76% at 50% 50%, #000 56%, transparent 98%);
+  mask-image: radial-gradient(ellipse 72% 76% at 50% 50%, #000 56%, transparent 98%);
+}
+
+/* Traditional marigold & mango-leaf toran border */
+.toran {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 46px;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 50% 10px, #ffc233 3.5px, #e8680c 8.5px, transparent 9.5px) 0 0 / 20px 100% repeat-x,
+    radial-gradient(circle at 50% 22px, #ffb21c 2px, #d94e04 5px, transparent 6px) 10px 0 / 40px 100% repeat-x,
+    radial-gradient(ellipse 6.5px 17px at 50% 30px, #2f7a3a 95%, transparent) 0 0 / 40px 100% repeat-x;
+}
+
+/* Envelope floating idle motion */
+@keyframes env-float {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-9px) rotate(0.7deg);
+  }
+}
+
+.env-float {
+  animation: env-float 5.2s ease-in-out infinite;
+}
+
+@keyframes gentle-sway {
+  from {
+    transform: rotate(-1.5deg);
+  }
+  to {
+    transform: rotate(1.5deg);
+  }
+}
+
+.gentle-sway {
+  animation: gentle-sway 2.8s ease-in-out infinite alternate;
+  transform-origin: bottom center;
+}
+
+@keyframes card-reveal {
+  from {
+    opacity: 0;
+    transform: perspective(900px) rotateX(-16deg) translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: perspective(900px) rotateX(0deg) translateY(0px);
+  }
+}
+
+.card-reveal {
+  animation: card-reveal 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Gold wax seal half-circle typography */
+.wax-half {
+  width: 34px;
+  height: 68px;
+  overflow: hidden;
+  position: relative;
+}
+
+.wax-half::after {
+  content: "प";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 28%, #f8e4b0 0%, #d4a652 46%, #8e6424 78%, #5e3e12 100%);
+  box-shadow: inset 0 2px 6px rgba(255, 250, 224, 0.55), inset 0 -4px 8px rgba(42, 7, 16, 0.45);
+  color: var(--wine);
+  font-family: "Rozha One", Georgia, serif;
+  font-size: 2.15rem;
+  line-height: 68px;
+  text-align: center;
+}
+
+.wax-half-right::after {
+  left: -34px;
+}
+
+/* Ticket perforation notches */
+.ticket-notch-row {
+  position: relative;
+  border-top: 2px dashed rgba(138, 103, 28, 0.55);
+}
+
+.ticket-notch-row::before,
+.ticket-notch-row::after {
+  content: "";
+  position: absolute;
+  top: -12px;
+  width: 24px;
+  height: 24px;
+  border-radius: 9999px;
+  background: var(--ink);
+}
+
+.ticket-notch-row::before {
+  left: -12px;
+}
+
+.ticket-notch-row::after {
+  right: -12px;
+}
+
+/* Scroll scene layout */
+.sc {
+  height: 230vh;
+  position: relative;
+}
+
+.st {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+}
+
+/* Focus accessibility */
+:focus-visible {
+  outline: 2px solid var(--ivory);
+  outline-offset: 3px;
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .env-float,
+  .gentle-sway,
+  .card-reveal {
+    animation: none !important;
+  }
+  .sc {
+    height: auto;
+  }
+  .st {
+    position: static;
+    height: auto;
+    min-height: 100svh;
+  }
+}
