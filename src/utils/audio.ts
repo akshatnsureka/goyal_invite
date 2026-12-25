@@ -258,6 +258,12 @@ class InvitationAudio {
     this.noise(0.08, 0.1, 3400, 0, 3);
   }
 
+  playTeaPour(): void {
+    this.noise(1.15, 0.08, 1250, 0, 1.1);
+    this.noise(0.95, 0.05, 2200, 0.18, 1.8);
+    this.chime(1980, 0.9, 0.028, 0.55);
+  }
+
   playCountdownTick(): void {
     this.chime(440, 0.8, 0.055);
   }

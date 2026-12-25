@@ -8,11 +8,9 @@ export interface EventDetails {
   timeLabel: string;
   venue: string;
   city: string;
-  dress: string;
-  dressNote: string;
   hosts: string;
   phone: string;
-  /** ISO timestamp for 31 Dec 2026 7:00 PM IST (+05:30) */
+  /** ISO timestamp for 31 Dec 2026 4:00 PM IST (+05:30) */
   startIso: string;
   /** ISO timestamp for 1 Jan 2027 1:00 AM IST (+05:30) */
   endIso: string;
@@ -25,14 +23,12 @@ export const EVENT: EventDetails = {
   weekday: "Thursday",
   monthYear: "December 2026",
   dayNumber: "31",
-  timeLabel: "7:00 PM",
-  venue: "Navgrah Colony, Ajmer",
+  timeLabel: "4:00 PM",
+  venue: "31, Satyam, Navgrah Colony, Pushkar Road, Ajmer",
   city: "Ajmer, Rajasthan",
-  dress: "Elegant",
-  dressNote: "Evening festive · Burgundy, black, ivory & gold welcomed",
-  hosts: "Rajesh & Sangeeta Goyal",
+  hosts: "Goyal Family",
   phone: "919425053093",
-  startIso: "2026-12-31T19:00:00+05:30",
+  startIso: "2026-12-31T16:00:00+05:30",
   endIso: "2027-01-01T01:00:00+05:30",
 };
 
@@ -43,7 +39,8 @@ export const ARTWORK = {
   welcomeHost: "/src/assets/images/rajasthani_musician_welcome_1798143324023.jpg",
   courtyard: "/src/assets/images/courtyard_glow_interior_1798143325797.jpg",
   crest: "/src/assets/images/ticket_crest_emblem_1798143325847.jpg",
-  coffeeGlass: "/src/assets/images/celebration_glass_painted_1798145181321.jpg",
+  teapot: "/src/assets/images/rajasthani_teapot_1798178053256.jpg",
+  teacup: "/src/assets/images/rajasthani_teacup_1798178054195.jpg",
 } as const;
 
 export interface Personalization {
@@ -153,7 +150,7 @@ export function downloadCalendarIcs(): void {
     `DTEND:${dtEnd}`,
     `SUMMARY:${EVENT.brand}: ${EVENT.event}`,
     `LOCATION:${EVENT.venue}, ${EVENT.city}`,
-    `DESCRIPTION:Hosted by ${EVENT.hosts}. Dress code: ${EVENT.dress} (${EVENT.dressNote}).`,
+    `DESCRIPTION:Hosted by ${EVENT.hosts}.`,
     "STATUS:CONFIRMED",
     "END:VEVENT",
     "END:VCALENDAR",
@@ -172,7 +169,7 @@ export function downloadCalendarIcs(): void {
 
 export function getGoogleCalendarUrl(): string {
   const dates = `${toIcsUtc(EVENT.startIso)}/${toIcsUtc(EVENT.endIso)}`;
-  const details = `Hosted by ${EVENT.hosts}. Dress code: ${EVENT.dress} (${EVENT.dressNote}).`;
+  const details = `Hosted by ${EVENT.hosts}.`;
   return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(
     `${EVENT.brand}: ${EVENT.event}`
   )}&dates=${dates}&location=${encodeURIComponent(

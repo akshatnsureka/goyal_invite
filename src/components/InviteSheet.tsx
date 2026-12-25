@@ -73,27 +73,16 @@ export function InviteSheet({ personalization }: InviteSheetProps) {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 sm:gap-8 text-[#2a0710]">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 sm:gap-10 text-[#2a0710] max-w-2xl mx-auto">
           <div>
             <span className="font-ui text-xs tracking-[0.2em] uppercase text-[#6e4f12]">
               Venue
             </span>
-            <strong className="block font-serif-editorial text-2xl font-semibold leading-snug mt-1.5">
+            <strong className="block font-serif-editorial text-2xl font-semibold leading-snug mt-1.5 text-balance">
               {EVENT.venue}
             </strong>
             <small className="block font-ui text-xs text-[#5a3a30] mt-1">
               {EVENT.city}
-            </small>
-          </div>
-          <div>
-            <span className="font-ui text-xs tracking-[0.2em] uppercase text-[#6e4f12]">
-              Dress code
-            </span>
-            <strong className="block font-serif-editorial text-2xl font-semibold leading-snug mt-1.5">
-              {EVENT.dress}
-            </strong>
-            <small className="block font-ui text-xs text-[#5a3a30] mt-1">
-              {EVENT.dressNote}
             </small>
           </div>
           <div>

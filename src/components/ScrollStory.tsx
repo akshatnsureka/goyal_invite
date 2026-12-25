@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ARTWORK, EVENT, type Personalization } from "../config/event";
@@ -15,48 +15,79 @@ interface ScrollStoryProps {
 export function ScrollStory({ ready, personalization }: ScrollStoryProps) {
   const rootRef = useRef<HTMLDivElement | null>(null);
   const goldCanvasRef = useRef<HTMLCanvasElement | null>(null);
-  const cupsBtnRef = useRef<HTMLButtonElement | null>(null);
+  const teaBtnRef = useRef<HTMLButtonElement | null>(null);
   const goldProgressRef = useRef(0);
-  const clinkedRef = useRef(false);
+  const pouredOnceRef = useRef(false);
   const shownCountRef = useRef(-1);
+  const [pourTarget, setPourTarget] = useState<"left" | "right">("left");
+  const [isPouring, setIsPouring] = useState(true);
+  const [fillLeft, setFillLeft] = useState(0.85);
+  const [fillRight, setFillRight] = useState(0.35);
 
-  const handleClink = () => {
-    soundEngine.playGlassClink();
-    const rect = cupsBtnRef.current?.getBoundingClientRect();
+  const pourTimeoutRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (pourTimeoutRef.current) window.clearTimeout(pourTimeoutRef.current);
+    };
+  }, []);
+
+  const handlePourToggle = (forcedTarget?: "left" | "right") => {
+    const nextTarget = forcedTarget ?? (pourTarget === "left" ? "right" : "left");
+    const isSwitching = nextTarget !== pourTarget;
+    if (pourTimeoutRef.current) window.clearTimeout(pourTimeoutRef.current);
+
+    if (isSwitching) {
+      setIsPouring(false);
+      setPourTarget(nextTarget);
+      pourTimeoutRef.current = window.setTimeout(() => {
+        setIsPouring(true);
+        soundEngine.playTeaPour();
+        if (nextTarget === "left") {
+          setFillLeft(1);
+        } else {
+          setFillRight(1);
+        }
+        const rect = teaBtnRef.current?.getBoundingClientRect();
+        if (rect) {
+          triggerBurst({
+            x: rect.left + rect.width * (nextTarget === "left" ? 0.274 : 0.726),
+            y: rect.top + rect.height * 0.65,
+            count: 26,
+            color: "#e6b46c",
+            gravity: 0.14,
+            speed: 3.1,
+          });
+        }
+      }, 420);
+      return;
+    }
+
+    setPourTarget(nextTarget);
+    setIsPouring(true);
+    soundEngine.playTeaPour();
+    if (nextTarget === "left") {
+      setFillLeft(1);
+    } else {
+      setFillRight(1);
+    }
+    const rect = teaBtnRef.current?.getBoundingClientRect();
     if (rect) {
       triggerBurst({
-        x: rect.left + rect.width / 2,
-        y: rect.top + 38,
-        count: 80,
-        color: "#e2b16e",
-        gravity: 0.18,
-        speed: 6.5,
+        x: rect.left + rect.width * (nextTarget === "left" ? 0.274 : 0.726),
+        y: rect.top + rect.height * 0.65,
+        count: 26,
+        color: "#e6b46c",
+        gravity: 0.14,
+        speed: 3.1,
       });
-    }
-    const cups = rootRef.current?.querySelectorAll(".cup");
-    if (cups?.length) {
-      gsap.fromTo(
-        cups,
-        { x: (i: number) => (i ? 26 : -26), rotate: (i: number) => (i ? 5 : -5) },
-        {
-          x: 0,
-          rotate: (i: number) => (i ? -11 : 11),
-          duration: 0.34,
-          yoyo: true,
-          repeat: 1,
-          ease: "power3.in",
-          onComplete: () => {
-            gsap.to(cups, { rotate: 0, duration: 0.35, ease: "power2.out" });
-          },
-        }
-      );
     }
   };
 
   // GSAP ScrollTrigger timelines
   useEffect(() => {
     if (!ready || !rootRef.current) return;
-    clinkedRef.current = false;
+    pouredOnceRef.current = false;
     shownCountRef.current = -1;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduced) {
@@ -157,22 +188,22 @@ export function ScrollStory({ ready, personalization }: ScrollStoryProps) {
         },
       });
 
-      // Scene 5: Painted glasses clink & toast lines
+      // Scene 5: Tea pouring stage entrance & toast lines
       gsap
         .timeline({
           scrollTrigger: { trigger: "#s5", start: "top top", end: "bottom bottom", scrub: 0.6 },
         })
-        .from(".cup-two", { x: 180, opacity: 0, duration: 0.8 })
+        .from(".teacup-right", { y: 24, opacity: 0, duration: 0.8 })
         .from(".toast-line", { opacity: 0, y: 34, stagger: 0.35, duration: 0.7 });
 
       ScrollTrigger.create({
         trigger: "#s5",
-        start: "top -35%",
+        start: "top -20%",
         once: true,
         onEnter: () => {
-          if (!clinkedRef.current) {
-            clinkedRef.current = true;
-            handleClink();
+          if (!pouredOnceRef.current) {
+            pouredOnceRef.current = true;
+            handlePourToggle("left");
           }
         },
       });
@@ -480,43 +511,253 @@ export function ScrollStory({ ready, personalization }: ScrollStoryProps) {
         </div>
       </section>
 
-      {/* Scene 5: Painted Cut-Crystal Celebration Glasses */}
+      {/* Scene 5: Animated Royal Teapot Pouring Chai into Teacups */}
       <section className="sc" id="s5">
         <div
           className="st"
           style={{
-            background: "radial-gradient(circle at 50% 42%, #3a1a0e 0%, #120504 56%, #0a0406 86%)",
+            background:
+              "radial-gradient(circle at 50% 42%, #3a1a0e 0%, #120504 58%, #0a0406 88%)",
           }}
         >
-          <div className="flex flex-col items-center gap-4">
+          <div className="flex flex-col items-center gap-3 w-full">
             <button
-              ref={cupsBtnRef}
+              ref={teaBtnRef}
               type="button"
-              onClick={handleClink}
-              aria-label="Clink the celebration glasses"
-              className="bg-transparent border-0 p-1 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#f5ecda] rounded-2xl"
+              onClick={() => handlePourToggle()}
+              aria-label="Pour warm chai into the teacups"
+              className="relative w-[min(92vw,420px)] aspect-square bg-transparent border-0 p-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#f5ecda] rounded-3xl"
             >
-              <div className="flex items-end justify-center gap-0 sm:gap-2">
-                <div className="cup origin-bottom-right -mr-6 sm:-mr-8">
-                  <img
-                    src={ARTWORK.coffeeGlass}
-                    alt="Painted cut-crystal celebration glass filled with frothy golden coffee"
-                    referrerPolicy="no-referrer"
-                    className="h-[min(42svh,310px)] w-auto object-contain art-blend-dark select-none pointer-events-none"
+              {/* Soft warm spotlight beneath the cups */}
+              <div
+                aria-hidden="true"
+                className="absolute inset-x-[8%] bottom-[8%] h-[16%] rounded-full pointer-events-none"
+                style={{
+                  background:
+                    "radial-gradient(ellipse at center, rgba(216,154,60,0.22) 0%, transparent 72%)",
+                }}
+              />
+
+              {/* Left Painted Teacup (handle mirrored outward) */}
+              <div className="absolute left-[4%] bottom-[4%] w-[45%] aspect-square pointer-events-none">
+                <img
+                  src={ARTWORK.teacup}
+                  alt="Ornate painted porcelain teacup on scalloped saucer"
+                  referrerPolicy="no-referrer"
+                  className="w-full h-full object-contain art-blend-dark -scale-x-100 select-none"
+                />
+              </div>
+
+              {/* Right Painted Teacup */}
+              <div className="teacup-right absolute right-[4%] bottom-[4%] w-[45%] aspect-square pointer-events-none">
+                <img
+                  src={ARTWORK.teacup}
+                  alt="Ornate painted porcelain teacup on scalloped saucer"
+                  referrerPolicy="no-referrer"
+                  className="w-full h-full object-contain art-blend-dark select-none"
+                />
+              </div>
+
+              {/* SVG Overlay: Liquid Masala Chai Fill, Ripples, Pouring Stream & Rising Steam */}
+              <svg
+                viewBox="0 0 100 100"
+                aria-hidden="true"
+                className="absolute inset-0 w-full h-full pointer-events-none overflow-visible z-[3]"
+              >
+                <defs>
+                  <linearGradient id="chaiStreamGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#d99446" stopOpacity="0.95" />
+                    <stop offset="55%" stopColor="#a85b22" stopOpacity="0.96" />
+                    <stop offset="100%" stopColor="#c97d36" stopOpacity="0.92" />
+                  </linearGradient>
+                  <linearGradient id="chaiHighlight" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#fae2b2" stopOpacity="0.9" />
+                    <stop offset="100%" stopColor="#e8ae62" stopOpacity="0.2" />
+                  </linearGradient>
+                  <radialGradient id="chaiPool" cx="50%" cy="42%" r="55%">
+                    <stop offset="0%" stopColor="#cf8138" />
+                    <stop offset="68%" stopColor="#8f4518" />
+                    <stop offset="100%" stopColor="#59260a" />
+                  </radialGradient>
+                </defs>
+
+                {/* Amber Chai inside Left Teacup */}
+                <g
+                  style={{
+                    opacity: fillLeft,
+                    transform: `translateY(${(1 - fillLeft) * 2}px)`,
+                    transition: "opacity 0.9s ease, transform 0.9s ease",
+                  }}
+                >
+                  <ellipse
+                    cx="27.4"
+                    cy="66.2"
+                    rx="9.4"
+                    ry="2.65"
+                    fill="url(#chaiPool)"
+                    opacity="0.94"
                   />
-                </div>
-                <div className="cup cup-two origin-bottom-left -ml-6 sm:-ml-8">
-                  <img
-                    src={ARTWORK.coffeeGlass}
-                    alt="Painted cut-crystal celebration glass filled with frothy golden coffee"
-                    referrerPolicy="no-referrer"
-                    className="h-[min(42svh,310px)] w-auto object-contain art-blend-dark -scale-x-100 select-none pointer-events-none"
+                  <ellipse
+                    cx="27.4"
+                    cy="66.0"
+                    rx="7.6"
+                    ry="1.8"
+                    fill="none"
+                    stroke="#f6dcb0"
+                    strokeWidth="0.35"
+                    opacity="0.45"
                   />
-                </div>
+                  {isPouring && pourTarget === "left" && (
+                    <>
+                      <ellipse
+                        cx="27.4"
+                        cy="66.1"
+                        rx="3.2"
+                        ry="0.95"
+                        fill="none"
+                        stroke="#fae3b7"
+                        strokeWidth="0.45"
+                        className="tea-ripple"
+                      />
+                      <circle cx="26.4" cy="64.8" r="0.45" fill="#f7deb0" opacity="0.85" />
+                      <circle cx="28.6" cy="64.4" r="0.38" fill="#e9ad62" opacity="0.8" />
+                    </>
+                  )}
+                </g>
+
+                {/* Amber Chai inside Right Teacup */}
+                <g
+                  style={{
+                    opacity: fillRight,
+                    transform: `translateY(${(1 - fillRight) * 2}px)`,
+                    transition: "opacity 0.9s ease, transform 0.9s ease",
+                  }}
+                >
+                  <ellipse
+                    cx="72.6"
+                    cy="66.2"
+                    rx="9.4"
+                    ry="2.65"
+                    fill="url(#chaiPool)"
+                    opacity="0.94"
+                  />
+                  <ellipse
+                    cx="72.6"
+                    cy="66.0"
+                    rx="7.6"
+                    ry="1.8"
+                    fill="none"
+                    stroke="#f6dcb0"
+                    strokeWidth="0.35"
+                    opacity="0.45"
+                  />
+                  {isPouring && pourTarget === "right" && (
+                    <>
+                      <ellipse
+                        cx="72.6"
+                        cy="66.1"
+                        rx="3.2"
+                        ry="0.95"
+                        fill="none"
+                        stroke="#fae3b7"
+                        strokeWidth="0.45"
+                        className="tea-ripple"
+                      />
+                      <circle cx="71.5" cy="64.8" r="0.45" fill="#f7deb0" opacity="0.85" />
+                      <circle cx="73.8" cy="64.3" r="0.38" fill="#e9ad62" opacity="0.8" />
+                    </>
+                  )}
+                </g>
+
+                {/* Continuous Flowing Masala Chai Stream */}
+                {isPouring && (
+                  <g>
+                    <path
+                      d={
+                        pourTarget === "left"
+                          ? "M 31.3 29.8 Q 27.6 38 27.4 66.2"
+                          : "M 68.7 29.8 Q 72.4 38 72.6 66.2"
+                      }
+                      fill="none"
+                      stroke="url(#chaiStreamGrad)"
+                      strokeWidth="1.9"
+                      strokeLinecap="round"
+                    />
+                    <path
+                      d={
+                        pourTarget === "left"
+                          ? "M 31.1 30.0 Q 27.5 38 27.4 66.0"
+                          : "M 68.9 30.0 Q 72.5 38 72.6 66.0"
+                      }
+                      fill="none"
+                      stroke="url(#chaiHighlight)"
+                      strokeWidth="0.7"
+                      strokeLinecap="round"
+                      className="tea-stream"
+                    />
+                  </g>
+                )}
+
+                {/* Warm Steam Wisps rising from both cups */}
+                <path
+                  d="M 24.5 60 C 23 55 26 52 24.5 47"
+                  fill="none"
+                  stroke="#f5ecda"
+                  strokeWidth="0.55"
+                  strokeLinecap="round"
+                  className="steam-wisp"
+                  opacity="0.5"
+                />
+                <path
+                  d="M 30 61 C 31.5 56 28.5 53 30.2 48"
+                  fill="none"
+                  stroke="#f5ecda"
+                  strokeWidth="0.5"
+                  strokeLinecap="round"
+                  className="steam-wisp-delay"
+                  opacity="0.45"
+                />
+                <path
+                  d="M 70 60 C 68.5 55 71.5 52 70 47"
+                  fill="none"
+                  stroke="#f5ecda"
+                  strokeWidth="0.55"
+                  strokeLinecap="round"
+                  className="steam-wisp-delay"
+                  opacity="0.45"
+                />
+                <path
+                  d="M 75.2 61 C 76.7 56 73.7 53 75.4 48"
+                  fill="none"
+                  stroke="#f5ecda"
+                  strokeWidth="0.5"
+                  strokeLinecap="round"
+                  className="steam-wisp"
+                  opacity="0.4"
+                />
+              </svg>
+
+              {/* Tilted Antique Brass Rajasthani Teapot */}
+              <div
+                className="absolute top-[2%] left-[26%] w-[48%] aspect-square pointer-events-none z-[4] transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                style={{
+                  transform:
+                    pourTarget === "left"
+                      ? "rotate(-28deg)"
+                      : "scaleX(-1) rotate(-28deg)",
+                }}
+              >
+                <img
+                  src={ARTWORK.teapot}
+                  alt="Antique Rajasthani brass and burgundy teapot pouring tea"
+                  referrerPolicy="no-referrer"
+                  className="w-full h-full object-contain art-blend-dark select-none drop-shadow-[0_14px_24px_rgba(0,0,0,0.65)]"
+                />
               </div>
             </button>
-            <p className="font-serif-editorial italic text-xl text-[#f5ecda]/85 -mt-2">
-              Tap the glasses
+
+            <p className="font-serif-editorial italic text-xl text-[#f5ecda]/85 -mt-1">
+              Tap to pour into the {pourTarget === "left" ? "other" : "first"} cup
             </p>
             <div className="space-y-1">
               <p className="toast-line font-display text-[clamp(1.75rem,6vw,3.1rem)] text-[#d8b978]">

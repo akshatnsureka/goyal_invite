@@ -12,7 +12,6 @@ import { EnvelopeGate } from "./components/EnvelopeGate";
 import { ScrollStory } from "./components/ScrollStory";
 import { CountdownSection } from "./components/CountdownSection";
 import { InviteSheet } from "./components/InviteSheet";
-import { RsvpSection } from "./components/RsvpSection";
 import { HostStudio } from "./components/HostStudio";
 
 function detectHostRoute(): boolean {
@@ -29,7 +28,6 @@ export default function App() {
   const [personalization, setPersonalization] = useState<Personalization>(() =>
     readPersonalization()
   );
-  const [rsvpResetSignal, setRsvpResetSignal] = useState(0);
   const closingRef = useRef<HTMLElement | null>(null);
 
   // Sync hidden /host route on browser Back/Forward or hash changes
@@ -105,7 +103,6 @@ export default function App() {
   };
 
   const handleReplay = () => {
-    setRsvpResetSignal((n) => n + 1);
     window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
     setGateOpen(true);
   };
@@ -114,7 +111,6 @@ export default function App() {
     const previewUrl = buildPersonalizedUrl(next);
     window.history.pushState({}, "", previewUrl);
     setPersonalization(next);
-    setRsvpResetSignal((n) => n + 1);
     setIsHost(false);
     setGateOpen(true);
     window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
@@ -125,7 +121,6 @@ export default function App() {
       window.location.pathname.replace(/\/host\/?$/i, "/") || "/";
     window.history.pushState({}, "", cleanPath);
     setPersonalization(readPersonalization());
-    setRsvpResetSignal((n) => n + 1);
     setIsHost(false);
     setGateOpen(true);
     window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
@@ -178,11 +173,6 @@ export default function App() {
         <CountdownSection />
 
         <InviteSheet personalization={personalization} />
-
-        <RsvpSection
-          personalization={personalization}
-          resetSignal={rsvpResetSignal}
-        />
 
         {/* Closing Royal Farewell (no host tools shown to guests) */}
         <section

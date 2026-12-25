@@ -208,10 +208,68 @@ body.lock {
   text-wrap: balance;
 }
 
+/* Tea pouring scene animations */
+@keyframes tea-stream-flow {
+  0% {
+    stroke-dashoffset: 0;
+  }
+  100% {
+    stroke-dashoffset: -28;
+  }
+}
+
+.tea-stream {
+  stroke-dasharray: 10 4;
+  animation: tea-stream-flow 0.6s linear infinite;
+}
+
+@keyframes tea-ripple {
+  0% {
+    transform: scale(0.45);
+    opacity: 0.78;
+  }
+  100% {
+    transform: scale(1.25);
+    opacity: 0;
+  }
+}
+
+.tea-ripple {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: tea-ripple 1.2s ease-out infinite;
+}
+
+@keyframes steam-rise {
+  0% {
+    transform: translateY(6px) scaleX(0.95);
+    opacity: 0;
+  }
+  28% {
+    opacity: 0.55;
+  }
+  100% {
+    transform: translateY(-28px) scaleX(1.12);
+    opacity: 0;
+  }
+}
+
+.steam-wisp {
+  animation: steam-rise 2.9s ease-out infinite;
+}
+
+.steam-wisp-delay {
+  animation: steam-rise 2.9s ease-out 1.1s infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .env-float,
   .gentle-sway,
-  .card-reveal {
+  .card-reveal,
+  .tea-stream,
+  .tea-ripple,
+  .steam-wisp,
+  .steam-wisp-delay {
     animation: none !important;
   }
   .sc {
